@@ -1,0 +1,88 @@
+{
+  "info": {
+    "_postman_id": "c3d8c6e2-4a6a-4d39-9b55-6f6e8c1d2026",
+    "name": "FlipPlay - Modul 6",
+    "description": "Pengujian autentikasi JWT, role user/creator, katalog media, Creator Studio, upload file, dan logout sesuai Demo Modul 6.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "base_url", "value": "http://127.0.0.1:8000/api" },
+    { "key": "user_token", "value": "" },
+    { "key": "creator_token", "value": "" },
+    { "key": "media_id", "value": "1" }
+  ],
+  "item": [
+    {
+      "name": "1. Authentication",
+      "item": [
+        {
+          "name": "Register User",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Pengguna Demo\",\n  \"email\": \"pengguna.baru@example.com\",\n  \"password\": \"password123\",\n  \"password_confirmation\": \"password123\"\n}", "options": { "raw": { "language": "json" } } },
+            "url": "{{base_url}}/auth/register"
+          },
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('Register berhasil sebagai user', function () { pm.response.to.have.status(201); });", "const data = pm.response.json();", "if (data.access_token) pm.collectionVariables.set('user_token', data.access_token);", "pm.test('Role hasil registrasi adalah user', function () { pm.expect(data.user.role).to.eql('user'); });"] } }]
+        },
+        {
+          "name": "Login User (akun seeder test@example.com)",
+          "request": { "method": "POST", "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"email\": \"test@example.com\",\n  \"password\": \"password\"\n}", "options": { "raw": { "language": "json" } } }, "url": "{{base_url}}/auth/login" },
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('Login user berhasil', function () { pm.response.to.have.status(200); });", "const data = pm.response.json();", "if (data.access_token) pm.collectionVariables.set('user_token', data.access_token);", "pm.test('Role user benar', function () { pm.expect(data.user.role).to.eql('user'); });"] } }]
+        },
+        {
+          "name": "Login Creator (akun seeder creator@example.com)",
+          "request": { "method": "POST", "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"email\": \"creator@example.com\",\n  \"password\": \"password\"\n}", "options": { "raw": { "language": "json" } } }, "url": "{{base_url}}/auth/login" },
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('Login creator berhasil', function () { pm.response.to.have.status(200); });", "const data = pm.response.json();", "if (data.access_token) pm.collectionVariables.set('creator_token', data.access_token);", "pm.test('Role creator benar', function () { pm.expect(data.user.role).to.eql('creator'); });"] } }]
+        },
+        {
+          "name": "Get Current User (Creator)",
+          "request": { "method": "GET", "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{creator_token}}" }], "url": "{{base_url}}/auth/me" }
+        },
+        {
+          "name": "Logout Creator",
+          "request": { "method": "POST", "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{creator_token}}" }], "url": "{{base_url}}/auth/logout" },
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('Logout berhasil', function () { pm.response.to.have.status(200); });", "pm.collectionVariables.unset('creator_token');"] } }]
+        }
+      ]
+    },
+    {
+      "name": "2. Public Catalog",
+      "item": [
+        { "name": "Get All Media", "request": { "method": "GET", "header": [{ "key": "Accept", "value": "application/json" }], "url": "{{base_url}}/media" } },
+        { "name": "Get Media Detail", "request": { "method": "GET", "header": [{ "key": "Accept", "value": "application/json" }], "url": "{{base_url}}/media/{{media_id}}" } }
+      ]
+    },
+    {
+      "name": "3. Creator Studio (Creator Token)",
+      "item": [
+        { "name": "Get My Studio Media", "request": { "method": "GET", "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{creator_token}}" }], "url": "{{base_url}}/creator/studio/media" } },
+        {
+          "name": "Create Media + Upload Cover",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{creator_token}}" }],
+            "body": { "mode": "formdata", "formdata": [
+              { "key": "title", "value": "Konten Demo Modul 6", "type": "text" },
+              { "key": "type", "value": "anime", "type": "text" },
+              { "key": "genre", "value": "Action, Fantasy", "type": "text" },
+              { "key": "description", "value": "Konten untuk pengujian upload dari Postman.", "type": "text" },
+              { "key": "release_year", "value": "2026", "type": "text" },
+              { "key": "file", "type": "file", "src": [] }
+            ] },
+            "url": "{{base_url}}/creator/studio/media"
+          },
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('Media berhasil dibuat', function () { pm.response.to.have.status(201); });", "const data = pm.response.json();", "if (data.data && data.data.id) pm.collectionVariables.set('media_id', data.data.id);", "pm.test('Respons menyediakan file_url atau null', function () { pm.expect(data.data).to.have.property('file_url'); });"] } }]
+        },
+        { "name": "Delete My Media", "request": { "method": "DELETE", "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{creator_token}}" }], "url": "{{base_url}}/creator/studio/media/{{media_id}}" } }
+      ]
+    },
+    {
+      "name": "4. Role Protection (User Token)",
+      "item": [
+        { "name": "User Must Be Forbidden from Creator Studio (Expected 403)", "request": { "method": "GET", "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{user_token}}" }], "url": "{{base_url}}/creator/studio/media" }, "event": [{ "listen": "test", "script": { "exec": ["pm.test('User tidak boleh masuk Creator Studio', function () { pm.response.to.have.status(403); });"] } }] },
+        { "name": "Protected Endpoint Without Token (Expected 401)", "request": { "method": "GET", "header": [{ "key": "Accept", "value": "application/json" }], "url": "{{base_url}}/creator/studio/media" }, "event": [{ "listen": "test", "script": { "exec": ["pm.test('Tanpa token ditolak', function () { pm.response.to.have.status(401); });"] } }] }
+      ]
+    }
+  ]
+}

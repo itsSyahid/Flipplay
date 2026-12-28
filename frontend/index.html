@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#10131f">
+  <title>FlipPlay — Temukan Cerita Favoritmu</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script src="config.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#home" aria-label="FlipPlay beranda"><span class="brand-mark">F</span><span>flip<span class="brand-accent">play</span></span></a>
+    <nav class="nav-links">
+      <a href="#home" data-nav="home">Beranda</a>
+      <a href="#studio" data-nav="studio" id="studioNav" class="hidden">Creator Studio</a>
+    </nav>
+    <div class="account-area" id="accountArea"><a class="btn btn-ghost btn-small" href="#login">Masuk</a><a class="btn btn-primary btn-small" href="#register">Daftar</a></div>
+  </header>
+
+  <main>
+    <section id="homePage" class="page">
+      <section class="hero">
+        <div class="hero-copy"><span class="eyebrow"><span class="pulse"></span> YOUR NEXT FAVORITE STORY</span><h1>Temukan cerita.<br><span class="gradient-text">Mulai petualangan.</span></h1><p>Jelajahi pilihan anime, manga, drama, dan light novel dari komunitas FlipPlay.</p><div class="hero-actions"><a class="btn btn-primary" href="#catalog">Jelajahi katalog <span>↗</span></a><a class="btn btn-ghost" href="#register">Gabung FlipPlay</a></div></div>
+        <div class="hero-art" aria-hidden="true"><div class="art-orbit orbit-one"></div><div class="art-orbit orbit-two"></div><div class="art-core"><span>FLIP</span><strong>PLAY</strong><small>STORIES UNLOCKED</small></div><span class="floating-chip chip-one">✦ ANIME</span><span class="floating-chip chip-two">◈ MANGA</span><span class="floating-chip chip-three">✧ DRAMA</span></div>
+      </section>
+      <section class="section" id="catalog"><div class="section-heading"><div><span class="eyebrow">DISCOVER</span><h2>Jelajahi katalog</h2><p class="muted">Konten terbaru yang tersimpan di database FlipPlay.</p></div><button class="btn btn-ghost btn-small" id="refreshCatalog">↻ Muat ulang</button></div>
+        <div id="catalogStatus" class="status-line" aria-live="polite">Memuat katalog...</div><div id="mediaGrid" class="media-grid"></div><div id="catalogEmpty" class="empty-state hidden">Belum ada konten. Creator dapat menambahkan konten pertama.</div>
+      </section>
+    </section>
+
+    <section id="authPage" class="page narrow-page hidden"><div class="auth-card"><div class="auth-icon">✦</div><span class="eyebrow">WELCOME TO FLIPPLAY</span><h1 id="authTitle">Masuk ke akunmu</h1><p id="authSubtitle" class="muted">Lanjutkan perjalanan ceritamu.</p><div id="authNotice" class="notice hidden" role="alert"></div>
+      <form id="authForm" novalidate><div id="registerNameGroup" class="field hidden"><label for="authName">Nama lengkap</label><input id="authName" name="name" autocomplete="name" placeholder="Nama kamu"><small class="field-error" data-error="name"></small></div><div class="field"><label for="authEmail">Email</label><input id="authEmail" name="email" type="email" autocomplete="email" placeholder="nama@email.com" required><small class="field-error" data-error="email"></small></div><div class="field"><label for="authPassword">Password</label><input id="authPassword" name="password" type="password" autocomplete="current-password" placeholder="Minimal 8 karakter" required><small class="field-error" data-error="password"></small></div><div id="confirmPasswordGroup" class="field hidden"><label for="authPasswordConfirmation">Konfirmasi password</label><input id="authPasswordConfirmation" name="password_confirmation" type="password" autocomplete="new-password" placeholder="Ulangi password"><small class="field-error" data-error="password_confirmation"></small></div><button id="authSubmit" class="btn btn-primary btn-full" type="submit">Masuk</button></form>
+      <p class="auth-switch" id="authSwitch">Belum punya akun? <a href="#register">Daftar sekarang</a></p><a class="back-home" href="#home">← Kembali ke beranda</a>
+    </div></section>
+
+    <section id="studioPage" class="page hidden"><section class="studio-hero"><div><span class="eyebrow">CREATOR SPACE</span><h1>Creator Studio<span class="gradient-text">.</span></h1><p class="muted">Kelola konten yang kamu publikasikan di FlipPlay.</p></div><div class="creator-pill"><span class="creator-avatar">✦</span><span id="creatorName">Creator</span></div></section>
+      <div id="studioNotice" class="notice hidden" role="alert"></div>
+      <div class="studio-layout"><section class="panel editor-panel"><div class="panel-heading"><div><span class="eyebrow">PUBLISH</span><h2>Tambah konten</h2></div><span class="panel-symbol">＋</span></div><form id="mediaForm" novalidate><div class="field"><label for="mediaTitle">Judul konten *</label><input id="mediaTitle" name="title" placeholder="Contoh: The Beginning" required><small class="field-error" data-error="title"></small></div><div class="form-row"><div class="field"><label for="mediaType">Jenis konten *</label><select id="mediaType" name="type" required><option value="anime">Anime</option><option value="manga">Manga</option><option value="drama">Drama</option><option value="light_novel">Light Novel</option></select><small class="field-error" data-error="type"></small></div><div class="field"><label for="mediaYear">Tahun rilis</label><input id="mediaYear" name="release_year" type="number" min="1900" max="2100" placeholder="2026"><small class="field-error" data-error="release_year"></small></div></div><div class="field"><label for="mediaGenre">Genre</label><input id="mediaGenre" name="genre" placeholder="Action, Fantasy, Romance"><small class="field-error" data-error="genre"></small></div><div class="field"><label for="mediaDescription">Deskripsi</label><textarea id="mediaDescription" name="description" rows="4" placeholder="Ceritakan sedikit tentang konten ini..."></textarea><small class="field-error" data-error="description"></small></div><div class="field"><label for="mediaFile">Cover / file konten</label><input id="mediaFile" name="file" type="file" accept=".jpg,.jpeg,.png,.webp,.mp4,.mov,.pdf"><small class="field-hint">JPG, PNG, WEBP, MP4, MOV, PDF · Maksimal 50 MB</small><small class="field-error" data-error="file"></small></div><button id="mediaSubmit" type="submit" class="btn btn-primary btn-full">Publikasikan konten <span>↗</span></button></form></section>
+      <section class="panel studio-list-panel"><div class="panel-heading"><div><span class="eyebrow">YOUR LIBRARY</span><h2>Konten saya</h2></div><button id="refreshStudio" class="icon-button" title="Muat ulang">↻</button></div><div id="studioStatus" class="status-line">Memuat konten...</div><div id="studioGrid" class="studio-grid"></div><div id="studioEmpty" class="empty-state hidden">Kamu belum memiliki konten. Tambahkan konten pertamamu melalui form.</div></section></div>
+    </section>
+  </main>
+  <footer><a class="brand footer-brand" href="#home"><span class="brand-mark">F</span><span>flip<span class="brand-accent">play</span></span></a><span>Made for stories worth sharing.</span><span>© 2026 FlipPlay</span></footer>
+  <div id="toastRegion" class="toast-region" aria-live="polite" aria-atomic="true"></div>
+</body>
+</html>
