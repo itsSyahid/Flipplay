@@ -1,114 +1,356 @@
-# FlipPlay — Demo Modul 6
+# FlipPlay
 
-FlipPlay adalah aplikasi katalog anime, manga, drama, dan light novel. Project ini merupakan pengembangan dari API Laravel Demo Modul 5: backend tetap digunakan, kemudian ditambahkan frontend JavaScript murni untuk autentikasi JWT, pengaturan role, Creator Studio, upload file, loading state, dan penanganan error.
+## Deskripsi Proyek
 
-## Teknologi
+FlipPlay merupakan aplikasi berbasis website yang dikembangkan selama Praktikum Pemrograman Web. Aplikasi ini menyediakan platform untuk melihat dan mengelola konten digital melalui integrasi frontend dan backend.
 
-- Backend: Laravel 12, PHP 8.2+, MySQL atau SQLite.
-- Autentikasi: JWT (`php-open-source-saver/jwt-auth`).
-- Frontend: HTML, CSS, JavaScript murni (`fetch`, `FormData`, `localStorage`).
-- Pengujian API: Postman Collection pada `postman/FlipPlay-Modul-6.postman_collection.json`.
+FlipPlay menggunakan Laravel sebagai backend REST API, MySQL sebagai database, serta HTML, CSS, dan JavaScript sebagai frontend. Aplikasi ini memiliki sistem autentikasi menggunakan JWT (JSON Web Token) dan pembagian hak akses berdasarkan role pengguna, yaitu `user` dan `creator`.
 
-## Struktur folder penting
+Pengguna dengan role `user` dapat mengakses konten yang tersedia, sedangkan pengguna dengan role `creator` dapat mengelola konten melalui Creator Studio.
 
-```text
-flipplay-api/
-├── app/                       # Controller, model, middleware, resource
-├── bootstrap/                 # Bootstrap Laravel dan alias middleware role
-├── config/cors.php            # Pengaturan CORS
-├── database/                  # Migration dan seeder akun demo
-├── docs/API.md                # Dokumentasi endpoint
-├── frontend/
-│   ├── index.html             # Halaman beranda, login/register, Creator Studio
-│   ├── styles.css             # Tampilan responsif
-│   ├── app.js                 # Integrasi API terpusat melalui apiFetch
-│   └── config.js              # Base URL API frontend
-├── postman/                   # Collection pengujian API
-├── routes/api.php             # Endpoint REST API
-├── .env.example               # Template konfigurasi tanpa secret
-└── README.md
+## Teknologi yang Digunakan
+
+- PHP
+- Laravel
+- MySQL
+- HTML
+- CSS
+- JavaScript
+- REST API
+- JWT (JSON Web Token)
+- Composer
+- Postman
+- Git dan GitHub
+
+## Instalasi dan Konfigurasi
+
+### 1. Persyaratan Sistem
+
+Pastikan perangkat sudah terpasang:
+
+- PHP
+- Composer
+- MySQL atau Laragon
+- Visual Studio Code
+- Git
+- Browser
+- Ekstensi Live Server pada Visual Studio Code
+
+### 2. Clone Repository
+
+Buka terminal, kemudian jalankan perintah berikut:
+
+```bash
+git clone <link-repository-github>
+cd flipplay-api
 ```
 
-## Persiapan backend
+Sesuaikan nama folder dengan nama repository yang digunakan.
 
-1. Pastikan PHP 8.2+, Composer, dan database tersedia.
-2. Buka terminal pada folder root project (`flipplay-api`).
-3. Salin `.env.example` menjadi `.env`.
-4. Buat database MySQL bernama `flipplay` melalui phpMyAdmin/HeidiSQL (atau gunakan nama database milikmu), lalu sesuaikan `DB_DATABASE`, `DB_USERNAME`, dan `DB_PASSWORD` pada `.env`. Jika kamu ingin memakai SQLite, ubah `DB_CONNECTION=sqlite` dan buat file `database/database.sqlite`.
-5. Jalankan perintah:
+### 3. Instalasi Dependency
 
-   ```bash
-   composer install
-   php artisan key:generate
-   php artisan jwt:secret
-   php artisan migrate --seed
-   php artisan storage:link
-   php artisan serve
-   ```
+Jalankan perintah berikut untuk menginstal seluruh dependency Laravel:
 
-   `key:generate` dan `jwt:secret` dilakukan satu kali saat menyiapkan instalasi baru. Jika project sudah memiliki `.env` dan key yang valid, jangan mengganti key tanpa alasan.
-6. Backend berjalan pada `http://127.0.0.1:8000`.
+```bash
+composer install
+```
 
-## Menjalankan frontend
+### 4. Konfigurasi Environment
 
-1. Buka folder `frontend` di VS Code.
-2. Buka `frontend/config.js`, pastikan `API_BASE_URL` mengarah ke backend, contoh:
+Salin file `.env.example` menjadi `.env`.
 
-   ```js
-   window.FLIPPLAY_CONFIG = {
-     API_BASE_URL: 'http://127.0.0.1:8000/api'
-   };
-   ```
-3. Jalankan `frontend/index.html` memakai ekstensi VS Code **Live Server**. Biasanya alamatnya `http://127.0.0.1:5500`.
-4. Pastikan origin frontend tersebut diizinkan pada `config/cors.php` (default project sudah mengizinkan localhost port 5500 dan 5501).
+Pada Windows PowerShell:
 
-## Akun demo
+```powershell
+Copy-Item .env.example .env
+```
 
-Seeder menyediakan akun berikut untuk pengujian lokal:
+Sesuaikan konfigurasi database pada file `.env` dengan database yang digunakan:
 
-| Role | Email | Password |
-|---|---|---|
-| user | `test@example.com` | `password` |
-| creator | `creator@example.com` | `password` |
+```env
+APP_NAME=FlipPlay
+APP_ENV=local
+APP_DEBUG=true
+APP_URL=http://127.0.0.1:8000
 
-Akun tersebut hanya untuk demo lokal. Jangan gunakan password contoh di production. Registrasi dari halaman frontend selalu membuat role `user`; role creator diberikan melalui seeder/admin, bukan pilihan pada form registrasi publik.
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=fliplay-api6
+DB_USERNAME=root
+DB_PASSWORD=
+```
 
-## Fitur yang sesuai Demo Modul 6
+Buat database bernama `fliplay-api6` melalui phpMyAdmin, HeidiSQL, atau aplikasi pengelola MySQL lainnya.
 
-- Register dan login; token JWT serta role disimpan di `localStorage`.
-- Semua request API diproses melalui satu fungsi `apiFetch` yang mengatur base URL, Bearer token, header, dan `response.ok`.
-- Katalog utama mengambil data nyata dari `GET /api/media`.
-- Menu Creator Studio hanya muncul untuk role creator; akses URL langsung dijaga oleh route guard frontend dan middleware backend.
-- Creator membuat konten melalui `POST /api/creator/studio/media` dengan `FormData`, termasuk file cover.
-- Creator dapat menghapus konten miliknya melalui `DELETE /api/creator/studio/media/{id}`.
-- `file_url` dari API digunakan untuk menampilkan cover.
-- Loading state, tombol submit nonaktif saat request, error validasi per field, dan pesan untuk 401/403.
-- Logout memanggil endpoint API dan menghapus token dari browser.
+Konfigurasi tersebut merupakan contoh penggunaan MySQL pada lingkungan lokal. Username dan password disesuaikan dengan konfigurasi perangkat masing-masing.
 
-## Pengujian Postman
+### 5. Generate Application Key dan JWT Secret
 
-1. Import `postman/FlipPlay-Modul-6.postman_collection.json` ke Postman.
-2. Pilih collection **FlipPlay - Modul 6** lalu buka Variables.
-3. Pastikan `base_url` = `http://127.0.0.1:8000/api`.
-4. Jalankan **Login Creator** untuk menyimpan `creator_token` otomatis, atau **Login User** untuk `user_token`.
-5. Uji endpoint Creator Studio dengan token creator. Coba juga token user untuk memastikan server membalas `403`.
-6. Dokumentasi method, endpoint, auth, role, dan deskripsi lengkap ada di `docs/API.md`.
+Jalankan perintah berikut:
 
-## Skenario demo sesuai modul
+```bash
+php artisan key:generate
+php artisan jwt:secret
+```
 
-1. Register akun baru lalu login. Role harus `user`.
-2. Pastikan katalog tampil dan menu Creator Studio tidak terlihat.
-3. Coba buka `#studio` secara langsung; akun user harus dialihkan.
-4. Login sebagai creator demo; menu Creator Studio tampil.
-5. Tambahkan konten tanpa judul untuk melihat validasi per field, lalu tambahkan konten valid dengan file cover.
-6. Pastikan konten muncul di beranda dan cover memakai URL `file_url` dari API.
-7. Hapus salah satu konten dari Creator Studio.
-8. Hapus token `flipplay_access_token` dari Local Storage melalui DevTools (tidak perlu menutup browser), lalu coba aksi protected seperti menghapus konten; frontend menyinkronkan token dari Local Storage, request tanpa token ditolak, dan aplikasi mengarahkan ke login dengan pesan sesi berakhir.
-9. Login kembali dan logout. Pastikan token hilang dan aksi protected tanpa token ditolak backend.
+Perintah tersebut digunakan untuk membuat application key Laravel dan secret key JWT.
 
-## Catatan keamanan
+### 6. Migrasi dan Seeder Database
 
-- `.env` tidak boleh di-commit atau dibagikan. Simpan secret hanya di environment lokal/hosting.
-- `.env.example` hanya template; isi `APP_KEY` dan `JWT_SECRET` melalui proses generate masing-masing instalasi.
-- Sebelum production, set `APP_ENV=production`, `APP_DEBUG=false`, database production, `FRONTEND_URL` sesuai domain frontend, serta CORS sesuai origin tersebut.
-- Untuk hosting dengan filesystem ephemeral, gunakan persistent volume/object storage agar file upload tidak hilang saat redeploy.
+Jalankan perintah berikut:
+
+```bash
+php artisan migrate --seed
+```
+
+Perintah tersebut digunakan untuk membuat tabel database berdasarkan migration dan mengisi data awal berdasarkan seeder yang tersedia.
+
+### 7. Membuat Storage Link
+
+Jalankan perintah berikut:
+
+```bash
+php artisan storage:link
+```
+
+Storage link digunakan agar file yang tersimpan pada Laravel dapat diakses melalui folder `public/storage`.
+
+Apabila storage link sudah tersedia, langkah ini tidak perlu diulang.
+
+## Cara Menjalankan Aplikasi
+
+### 1. Menjalankan Backend
+
+Pastikan MySQL pada Laragon sudah berjalan, kemudian buka terminal pada folder backend dan jalankan:
+
+```bash
+php artisan serve
+```
+
+Backend dapat diakses melalui:
+
+```text
+http://127.0.0.1:8000
+```
+
+Base URL API:
+
+```text
+http://127.0.0.1:8000/api
+```
+
+### 2. Menjalankan Frontend
+
+1. Buka folder frontend pada project.
+2. Buka file `index.html`.
+3. Klik kanan dan pilih `Open with Live Server`.
+4. Pastikan konfigurasi Base URL pada `config.js` mengarah ke:
+
+```javascript
+const API_BASE_URL = "http://127.0.0.1:8000/api";
+```
+
+5. Buka alamat frontend yang diberikan oleh Live Server melalui browser.
+
+Backend dan frontend harus dijalankan secara bersamaan agar integrasi API dapat digunakan.
+
+## Daftar Fitur dan Cara Penggunaan
+
+### 1. Menampilkan Daftar Konten
+
+Fitur ini digunakan untuk menampilkan daftar konten yang tersedia pada aplikasi FlipPlay.
+
+Cara penggunaan:
+
+1. Buka halaman utama FlipPlay.
+2. Aplikasi akan mengambil data dari REST API menggunakan metode `GET`.
+3. Daftar konten akan ditampilkan pada halaman utama.
+
+### 2. Register
+
+Fitur register digunakan untuk mendaftarkan akun pengguna baru.
+
+Cara penggunaan:
+
+1. Buka halaman register.
+2. Masukkan nama pengguna.
+3. Masukkan email.
+4. Masukkan password.
+5. Klik tombol register.
+6. Apabila data valid, akun baru akan dibuat dengan role `user`.
+
+### 3. Login
+
+Fitur login digunakan untuk melakukan autentikasi pengguna.
+
+Cara penggunaan:
+
+1. Buka halaman login.
+2. Masukkan email dan password.
+3. Klik tombol login.
+4. Backend akan memverifikasi data pengguna.
+5. Apabila login berhasil, backend akan memberikan JWT token.
+6. Token digunakan untuk mengakses fitur yang membutuhkan autentikasi.
+
+### 4. Role dan Hak Akses
+
+FlipPlay memiliki dua role pengguna:
+
+| Role | Hak Akses |
+| --- | --- |
+| User | Mengakses dan melihat konten yang tersedia. |
+| Creator | Mengakses konten dan mengelola konten melalui Creator Studio. |
+
+Pembatasan akses dilakukan berdasarkan role pengguna. Creator Studio hanya dapat diakses oleh pengguna yang memiliki role `creator`.
+
+### 5. Creator Studio
+
+Creator Studio merupakan halaman khusus creator untuk mengelola konten.
+
+Cara penggunaan:
+
+1. Login menggunakan akun creator.
+2. Pilih menu Creator Studio.
+3. Buka halaman pengelolaan konten.
+4. Gunakan fitur yang tersedia untuk menambahkan atau menghapus konten.
+
+### 6. Menambahkan Konten
+
+Fitur ini digunakan creator untuk menambahkan konten baru.
+
+Cara penggunaan:
+
+1. Login sebagai creator.
+2. Buka Creator Studio.
+3. Isi data konten pada form yang tersedia.
+4. Pilih gambar cover.
+5. Klik tombol tambah konten.
+6. Frontend akan mengirimkan data ke backend menggunakan metode `POST`.
+7. Apabila berhasil, konten baru akan ditampilkan.
+
+### 7. Upload Gambar Cover
+
+Fitur upload digunakan untuk mengunggah gambar cover konten ke backend.
+
+Cara penggunaan:
+
+1. Buka form tambah konten.
+2. Pilih file gambar dari perangkat.
+3. Lengkapi data konten.
+4. Klik tombol tambah konten.
+5. Frontend akan mengirimkan data dan file menggunakan `FormData`.
+6. Gambar yang berhasil disimpan dapat ditampilkan melalui URL file.
+
+### 8. Menghapus Konten
+
+Fitur ini digunakan creator untuk menghapus konten yang sudah tersedia.
+
+Cara penggunaan:
+
+1. Login sebagai creator.
+2. Buka Creator Studio.
+3. Pilih konten yang ingin dihapus.
+4. Klik tombol delete.
+5. Frontend akan mengirimkan request menggunakan metode `DELETE`.
+6. Konten yang berhasil dihapus tidak lagi ditampilkan pada daftar.
+
+### 9. Logout
+
+Fitur logout digunakan untuk mengakhiri sesi autentikasi pengguna.
+
+Cara penggunaan:
+
+1. Klik tombol logout.
+2. Frontend akan mengirimkan request logout ke backend.
+3. Token autentikasi yang tersimpan pada browser akan dihapus.
+4. Pengguna harus login kembali untuk mengakses fitur yang membutuhkan autentikasi.
+
+### 10. Loading dan Error Handling
+
+Aplikasi menggunakan loading state dan error handling untuk memberikan informasi kepada pengguna ketika proses pengambilan atau pengiriman data berlangsung.
+
+Fungsi loading dan error handling:
+
+- Menampilkan informasi ketika proses request sedang berlangsung.
+- Menonaktifkan tombol submit selama proses pengiriman data.
+- Menampilkan pesan apabila terjadi kesalahan.
+- Menampilkan error validasi pada form.
+- Menangani kesalahan autentikasi dan hak akses.
+
+## Integrasi Frontend dan Backend
+
+Frontend FlipPlay berkomunikasi dengan backend Laravel melalui REST API.
+
+Alur kerja aplikasi:
+
+1. Pengguna melakukan interaksi melalui frontend.
+2. Frontend mengirimkan HTTP request ke backend menggunakan JavaScript `fetch`.
+3. Backend memproses request melalui route, middleware, dan controller.
+4. Backend mengolah data menggunakan model dan database MySQL.
+5. Backend memberikan response dalam format JSON.
+6. Frontend menerima response dan menampilkan hasil kepada pengguna.
+
+Untuk request yang membutuhkan autentikasi, JWT token dikirim melalui header:
+
+```text
+Authorization: Bearer <token>
+```
+
+### HTTP Method yang Digunakan
+
+| Method | Fungsi |
+| --- | --- |
+| GET | Mengambil atau menampilkan data. |
+| POST | Mengirim atau menambahkan data. |
+| PATCH | Memperbarui sebagian data. |
+| DELETE | Menghapus data. |
+
+### HTTP Status Code
+
+| Status Code | Keterangan |
+| --- | --- |
+| 200 | Request berhasil. |
+| 201 | Data berhasil dibuat. |
+| 401 | Pengguna belum terautentikasi atau token tidak valid. |
+| 403 | Pengguna tidak memiliki izin akses. |
+| 404 | Data atau endpoint tidak ditemukan. |
+| 422 | Data tidak memenuhi validasi. |
+| 500 | Terjadi kesalahan pada server. |
+
+## Pengujian API Menggunakan Postman
+
+Postman digunakan untuk menguji endpoint REST API secara langsung tanpa harus melalui antarmuka frontend.
+
+Langkah pengujian:
+
+1. Jalankan backend Laravel menggunakan `php artisan serve`.
+2. Buka aplikasi Postman.
+3. Import Postman Collection yang tersedia pada project.
+4. Sesuaikan Base URL API.
+5. Jalankan request yang ingin diuji.
+6. Untuk endpoint yang membutuhkan autentikasi, masukkan JWT token pada Authorization dengan tipe Bearer Token.
+7. Periksa status code dan response yang diberikan oleh backend.
+
+Pengujian API dilakukan untuk memastikan endpoint dapat menerima request, memproses data, dan memberikan response sesuai fungsinya.
+
+## Dokumentasi Project
+
+File dokumentasi yang digunakan dalam pengembangan aplikasi:
+
+- `README.md` — Menjelaskan deskripsi, instalasi, konfigurasi, fitur, dan cara menjalankan aplikasi.
+- `.env.example` — Contoh konfigurasi environment aplikasi.
+- Dokumentasi API — Menjelaskan endpoint yang digunakan.
+- Postman Collection — Kumpulan request untuk pengujian REST API.
+
+## Keamanan Konfigurasi
+
+Konfigurasi sensitif seperti kredensial database, application key, dan JWT secret disimpan pada file `.env` dan tidak ditulis secara langsung pada source code.
+
+File `.env` tidak disarankan untuk diunggah ke repository GitHub.
+
+## Pengembangan Selanjutnya
+
+FlipPlay merupakan project yang dikembangkan secara bertahap berdasarkan materi Praktikum Pemrograman Web Modul 1–6.
+
+Pengembangan selanjutnya dilakukan dengan melanjutkan struktur dan fitur yang telah tersedia sesuai kebutuhan pengembangan aplikasi.
