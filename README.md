@@ -1,5 +1,12 @@
 # FlipPlay
 
+**Platform media digital berbasis web — REST API dan Creator Studio.**
+
+![Laravel](https://img.shields.io/badge/Laravel-0F172A?style=flat-square&logo=laravel) ![PHP](https://img.shields.io/badge/PHP-0F172A?style=flat-square&logo=php) ![MySQL](https://img.shields.io/badge/MySQL-0F172A?style=flat-square&logo=mysql) ![JavaScript](https://img.shields.io/badge/JavaScript-0F172A?style=flat-square&logo=javascript) ![JWT](https://img.shields.io/badge/Auth-JWT-2563EB?style=flat-square)
+
+[Instalasi](#instalasi-dan-konfigurasi) · [Cara menjalankan](#cara-menjalankan-aplikasi) · [Fitur](#daftar-fitur-dan-cara-penggunaan) · [Pengujian API](#pengujian-api-menggunakan-postman)
+
+
 ## Deskripsi Proyek
 
 FlipPlay merupakan aplikasi berbasis website yang dikembangkan selama Praktikum Pemrograman Web. Aplikasi ini menyediakan platform untuk melihat dan mengelola konten digital melalui integrasi frontend dan backend.
@@ -41,11 +48,11 @@ Pastikan perangkat sudah terpasang:
 Buka terminal, kemudian jalankan perintah berikut:
 
 ```bash
-git clone <link-repository-github>
-cd flipplay-api
+git clone https://github.com/SyahidSTWakew/Flipplay.git
+cd Flipplay
 ```
 
-Sesuaikan nama folder dengan nama repository yang digunakan.
+Jalankan perintah backend dari folder root repository. Folder `frontend/` berada di dalamnya.
 
 ### 3. Instalasi Dependency
 
@@ -57,19 +64,12 @@ composer install
 
 ### 4. Konfigurasi Environment
 
-Salin file `.env.example` menjadi `.env`.
-
-Pada Windows PowerShell:
-
-```powershell
-Copy-Item .env.example .env
-```
-
-Sesuaikan konfigurasi database pada file `.env` dengan database yang digunakan:
+Buat file `.env` di root proyek. Jika tersedia pada salinan lokal, gunakan `.env.example` sebagai template; jika tidak, buat `.env` baru dengan contoh konfigurasi berikut. Sesuaikan pengaturan database dengan lingkungan lokal:
 
 ```env
 APP_NAME=FlipPlay
 APP_ENV=local
+APP_KEY=
 APP_DEBUG=true
 APP_URL=http://127.0.0.1:8000
 
@@ -79,6 +79,8 @@ DB_PORT=3306
 DB_DATABASE=fliplay-api6
 DB_USERNAME=root
 DB_PASSWORD=
+
+JWT_SECRET=
 ```
 
 Buat database bernama `fliplay-api6` melalui phpMyAdmin, HeidiSQL, atau aplikasi pengelola MySQL lainnya.
@@ -339,9 +341,9 @@ Pengujian API dilakukan untuk memastikan endpoint dapat menerima request, mempro
 File dokumentasi yang digunakan dalam pengembangan aplikasi:
 
 - `README.md` — Menjelaskan deskripsi, instalasi, konfigurasi, fitur, dan cara menjalankan aplikasi.
-- `.env.example` — Contoh konfigurasi environment aplikasi.
-- Dokumentasi API — Menjelaskan endpoint yang digunakan.
-- Postman Collection — Kumpulan request untuk pengujian REST API.
+- `.env` (lokal, jangan commit) — Konfigurasi environment; contoh tersedia di bagian instalasi.
+- [Dokumentasi](docs/) — Dokumen pendukung proyek.
+- [Postman Collection](postman/) — Kumpulan request untuk pengujian REST API.
 
 ## Keamanan Konfigurasi
 
