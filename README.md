@@ -48,7 +48,7 @@ Pastikan perangkat sudah terpasang:
 Buka terminal, kemudian jalankan perintah berikut:
 
 ```bash
-git clone https://github.com/SyahidSTWakew/Flipplay.git
+git clone https://github.com/itsSyahid/Flipplay.git
 cd Flipplay
 ```
 
